@@ -1,0 +1,87 @@
+import { useState, useEffect } from "react";
+import { ChatBubble } from "@/components/ChatBubble";
+import { ChatInput } from "@/components/ChatInput";
+import { TypingIndicator } from "@/components/TypingIndicator";
+import { useRoastGenerator } from "@/hooks/useRoastGenerator";
+import { Flame, Skull, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const Index = () => {
+  const { messages, isTyping, sendMessage } = useRoastGenerator();
+  const [showWelcome, setShowWelcome] = useState(true);
+
+  useEffect(() => {
+    // Auto-hide welcome message after 3 seconds or when user sends first message
+    if (messages.length > 0) {
+      setShowWelcome(false);
+    }
+  }, [messages]);
+
+  const handleGetStarted = () => {
+    setShowWelcome(false);
+    sendMessage("Alright, let's see what you got 🔥");
+  };
+
+  return (
+    <div className="min-h-screen bg-chat-bg flex flex-col">
+      {/* Header */}
+      <header className="p-4 bg-card/30 backdrop-blur-sm border-b border-border/50">
+        <div className="flex items-center justify-center gap-3">
+          <div className="p-2 bg-roast-gradient rounded-xl shadow-glow-primary">
+            <Flame className="w-6 h-6 text-white" />
+          </div>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold bg-roast-gradient bg-clip-text text-transparent">
+              Captain Crispy
+            </h1>
+            <p className="text-sm text-muted-foreground">Prepare to get absolutely destroyed 💀</p>
+          </div>
+        </div>
+      </header>
+
+      {/* Chat Area */}
+      <div className="flex-1 overflow-hidden flex flex-col">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {showWelcome && (
+            <div className="text-center py-8 animate-bounce-in">
+              <div className="inline-flex items-center gap-2 mb-4">
+                <Skull className="w-8 h-8 text-primary" />
+                <Zap className="w-6 h-6 text-accent animate-pulse" />
+                <Skull className="w-8 h-8 text-primary" />
+              </div>
+              <h2 className="text-3xl font-bold mb-4 bg-roast-gradient bg-clip-text text-transparent">
+                Ready to Get Roasted?
+              </h2>
+              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                I'm a savage AI with zero chill. Send me anything and I'll destroy you with the most
+                brutal, hilarious roasts you've ever heard. No mercy, just pure comedic destruction! 😈
+              </p>
+              <Button 
+                onClick={handleGetStarted}
+                className="bg-roast-gradient hover:shadow-glow-primary transition-all duration-300"
+              >
+                <Flame className="w-4 h-4 mr-2" />
+                Let's Get Roasted!
+              </Button>
+            </div>
+          )}
+
+          {messages.map((message) => (
+            <ChatBubble
+              key={message.id}
+              message={message.text}
+              isAI={message.isAI}
+              timestamp={message.timestamp}
+            />
+          ))}
+
+          {isTyping && <TypingIndicator />}
+        </div>
+
+        <ChatInput onSendMessage={sendMessage} disabled={isTyping} />
+      </div>
+    </div>
+  );
+};
+
+export default Index;
